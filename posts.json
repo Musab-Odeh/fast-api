@@ -1,0 +1,182 @@
+[
+  {
+    "title": "Why I switched to CSS Grid",
+    "body": "For years I built every layout with flexbox. Grid felt like overkill until I rebuilt our dashboard with it and deleted half of the wrapper divs. Here is what changed, and when I still reach for flexbox.",
+    "category": "CSS",
+    "author_id": 1,
+    "cover_image": "https://picsum.photos/seed/devblog-1/800/450",
+    "id": 1,
+    "created_at": "2026-12-14 09:00:00+00:00"
+  },
+  {
+    "title": "A beginner's guide to Server Components",
+    "body": "Server Components changed how I think about React. Instead of fetching in an effect and juggling loading flags, the component itself waits for its data and sends finished HTML to the browser.",
+    "category": "React",
+    "author_id": 2,
+    "cover_image": "https://picsum.photos/seed/devblog-2/800/450",
+    "id": 2,
+    "created_at": "2026-12-12 09:00:00+00:00"
+  },
+  {
+    "title": "Testing forms the way users use them",
+    "body": "Stop testing state and start testing what people see. Find inputs by their label, type like a user, click the button and check the message on screen. Your tests get shorter and catch real bugs.",
+    "category": "Testing",
+    "author_id": 3,
+    "cover_image": "https://picsum.photos/seed/devblog-3/800/450",
+    "id": 3,
+    "created_at": "2026-12-10 09:00:00+00:00"
+  },
+  {
+    "title": "10 tips for readable TypeScript",
+    "body": "Name things for what they mean, prefer unions over booleans, let inference do the work, and keep types next to the code that uses them. Ten small habits that make a codebase easier to read.",
+    "category": "TypeScript",
+    "author_id": 4,
+    "cover_image": "https://picsum.photos/seed/devblog-4/800/450",
+    "id": 4,
+    "created_at": "2026-12-08 09:00:00+00:00"
+  },
+  {
+    "title": "How caching made our app 3x faster",
+    "body": "Most of our pages showed data that changed once a day, yet we fetched it on every request. Caching the right things, and only those, cut our load time by two thirds.",
+    "category": "Performance",
+    "author_id": 1,
+    "cover_image": "https://picsum.photos/seed/devblog-5/800/450",
+    "id": 5,
+    "created_at": "2026-12-06 09:00:00+00:00"
+  },
+  {
+    "title": "Accessible modals from scratch",
+    "body": "A modal needs more than a dark overlay. Focus has to move into it, stay inside it, and return when it closes, and Escape must close it. Here is a checklist and a small implementation.",
+    "category": "React",
+    "author_id": 3,
+    "cover_image": "https://picsum.photos/seed/devblog-6/800/450",
+    "id": 6,
+    "created_at": "2026-12-04 09:00:00+00:00"
+  },
+  {
+    "title": "What I learned from my first code review",
+    "body": "My first pull request came back with 23 comments. It stung, but almost every one taught me something. How to read review feedback without taking it personally, and how to give it.",
+    "category": "Career",
+    "author_id": 2,
+    "cover_image": "https://picsum.photos/seed/devblog-7/800/450",
+    "id": 7,
+    "created_at": "2026-12-02 09:00:00+00:00"
+  },
+  {
+    "title": "Git commits your teammates will thank you for",
+    "body": "One change per commit, a message that says why, and no 'fix stuff'. Small commits make reviews faster and make it easy to find the change that broke something.",
+    "category": "Career",
+    "author_id": 4,
+    "cover_image": "https://picsum.photos/seed/devblog-8/800/450",
+    "id": 8,
+    "created_at": "2026-11-30 09:00:00+00:00"
+  },
+  {
+    "title": "Debugging with the Network tab",
+    "body": "Before you add a console.log, open the Network tab. Status codes, request bodies, timing and what was cached: most data bugs are visible there in seconds.",
+    "category": "Performance",
+    "author_id": 1,
+    "cover_image": "https://picsum.photos/seed/devblog-9/800/450",
+    "id": 9,
+    "created_at": "2026-11-28 09:00:00+00:00"
+  },
+  {
+    "title": "Loading states that don't annoy users",
+    "body": "A spinner for 100 ms feels like a glitch, and a blank page for 3 seconds feels broken. Skeletons, streaming and showing what you already have make waiting feel shorter.",
+    "category": "React",
+    "author_id": 2,
+    "cover_image": "https://picsum.photos/seed/devblog-10/800/450",
+    "id": 10,
+    "created_at": "2026-11-26 09:00:00+00:00"
+  },
+  {
+    "title": "Why your images make the page jump",
+    "body": "An image without a width and height takes no space until it loads, then pushes everything down. Reserve the space and the jump disappears.",
+    "category": "CSS",
+    "author_id": 3,
+    "cover_image": "https://picsum.photos/seed/devblog-11/800/450",
+    "id": 11,
+    "created_at": "2026-11-24 09:00:00+00:00"
+  },
+  {
+    "title": "Splitting a big component the right way",
+    "body": "A 400-line component is hard to read and hard to test. Split by responsibility, not by size: data, layout and interaction usually want to live in different places.",
+    "category": "React",
+    "author_id": 4,
+    "cover_image": "https://picsum.photos/seed/devblog-12/800/450",
+    "id": 12,
+    "created_at": "2026-11-22 09:00:00+00:00"
+  },
+  {
+    "title": "Mocking fetch without losing your mind",
+    "body": "Mock at the edge of your app, not inside every component. One fake for the network keeps tests honest and easy to change when the API does.",
+    "category": "Testing",
+    "author_id": 3,
+    "cover_image": "https://picsum.photos/seed/devblog-13/800/450",
+    "id": 13,
+    "created_at": "2026-11-20 09:00:00+00:00"
+  },
+  {
+    "title": "Generics explained with real examples",
+    "body": "A generic is a type with a blank to fill in. Once you see it that way, useState<string>, Array<Post> and your own helpers all read the same.",
+    "category": "TypeScript",
+    "author_id": 2,
+    "cover_image": "https://picsum.photos/seed/devblog-14/800/450",
+    "id": 14,
+    "created_at": "2026-11-18 09:00:00+00:00"
+  },
+  {
+    "title": "Container queries in practice",
+    "body": "Media queries look at the screen; container queries look at the box. Cards that adapt to their column, not the window, are finally simple to build.",
+    "category": "CSS",
+    "author_id": 1,
+    "cover_image": "https://picsum.photos/seed/devblog-15/800/450",
+    "id": 15,
+    "created_at": "2026-11-16 09:00:00+00:00"
+  },
+  {
+    "title": "Snapshot tests: when they help and when they hurt",
+    "body": "A snapshot that nobody reads is just a file that fails. Keep them small, name what they protect, and prefer explicit assertions for behaviour.",
+    "category": "Testing",
+    "author_id": 4,
+    "cover_image": "https://picsum.photos/seed/devblog-16/800/450",
+    "id": 16,
+    "created_at": "2026-11-14 09:00:00+00:00"
+  },
+  {
+    "title": "Strict mode is your friend",
+    "body": "Turning on strict mode in an old project produces hundreds of errors. Each one is a bug that was waiting. How we fixed them one folder at a time.",
+    "category": "TypeScript",
+    "author_id": 1,
+    "cover_image": "https://picsum.photos/seed/devblog-17/800/450",
+    "id": 17,
+    "created_at": "2026-11-12 09:00:00+00:00"
+  },
+  {
+    "title": "Measuring before optimizing",
+    "body": "Guessing where an app is slow is usually wrong. Lighthouse, the Performance panel and real user timings tell you what to fix first.",
+    "category": "Performance",
+    "author_id": 4,
+    "cover_image": "https://picsum.photos/seed/devblog-18/800/450",
+    "id": 18,
+    "created_at": "2026-11-10 09:00:00+00:00"
+  },
+  {
+    "title": "Testing JSON persistence",
+    "body": "Checking if this new post is written to posts.json.",
+    "category": "Testing",
+    "author_id": 1,
+    "cover_image": "https://picsum.photos/seed/devblog-19/800/450",
+    "id": 19,
+    "created_at": "2026-12-13 12:26:49.508788+00:00"
+  },
+  {
+    "title": "Working with FastAPI",
+    "body": "To handle creating a post in FastAPI, define a Pydantic BaseModel for request validation and decorate an endpoint with @app.post().\n\n1. Define the Schema and Endpoint\n\nUsing status.HTTP_201_CREATED follows standard REST conventions for newly created resources, while Pydantic separates incoming request fields from outgoing response fields (such as an auto-generated id).",
+    "category": "Performance",
+    "author_id": 2,
+    "cover_image": "https://picsum.photos/seed/devblog-20/800/450",
+    "id": 20,
+    "created_at": "2026-12-13 13:32:51.528759+00:00"
+  }
+]
