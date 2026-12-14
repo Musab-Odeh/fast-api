@@ -178,5 +178,14 @@
     "cover_image": "https://picsum.photos/seed/devblog-20/800/450",
     "id": 20,
     "created_at": "2026-12-13 13:32:51.528759+00:00"
+  },
+  {
+    "title": "My new test post",
+    "body": "lorem ipsom",
+    "category": "CSS",
+    "author_id": 1,
+    "cover_image": "https://picsum.photos/seed/devblog-21/800/450",
+    "id": 21,
+    "created_at": "2026-12-14 10:14:15.309168+00:00"
   }
 ]
