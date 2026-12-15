@@ -16,4 +16,4 @@ COPY . .
 EXPOSE 8000
 
 # Bind to 0.0.0.0 so the container accepts connections from your host machine
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8000"]

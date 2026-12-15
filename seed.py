@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from config import AUTHORS_FILE, POSTS_FILE
@@ -54,5 +54,14 @@ def seed_database(db: Session) -> None:
         db.add_all(posts)
         db.flush()
         _sync_sequence(db, "posts")
+
+        # 3. Sync post_count for every author based on seeded posts
+        counts = dict(
+            db.execute(
+                select(PostModel.author_id, func.count(PostModel.id)).group_by(PostModel.author_id)
+            ).all()
+        )
+        for author in db.scalars(select(AuthorModel)).all():
+            author.post_count = counts.get(author.id, 0)
 
     db.commit()
