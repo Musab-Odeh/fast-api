@@ -1,11 +1,13 @@
-import json
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from config import AUTHORS_FILE
-from schemas.meta import Author
+from models import AuthorModel
 
 
-def read_authors() -> list[Author]:
-    if not AUTHORS_FILE.exists():
-        return []
-    raw_authors = json.loads(AUTHORS_FILE.read_text(encoding="utf-8"))
-    return [Author.model_validate(item) for item in raw_authors]
+def get_all_authors(db: Session) -> list[AuthorModel]:
+    stmt = select(AuthorModel).order_by(AuthorModel.id)
+    return list(db.scalars(stmt).all())
+
+
+def get_author_by_id(db: Session, author_id: int) -> AuthorModel | None:
+    return db.get(AuthorModel, author_id)

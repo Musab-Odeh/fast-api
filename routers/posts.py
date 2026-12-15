@@ -1,5 +1,7 @@
-from fastapi import APIRouter, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, status
+from sqlalchemy.orm import Session
 
+from database import get_db
 from schemas.post import PostCreate, PostPage, PostRead, PostUpdate
 from services import post_service
 
@@ -13,8 +15,10 @@ def list_posts(
     author_id: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(6, ge=1, le=100),
+    db: Session = Depends(get_db),
 ):
     return post_service.list_posts(
+        db=db,
         q=q,
         category=category,
         author_id=author_id,
@@ -24,20 +28,24 @@ def list_posts(
 
 
 @router.get("/{post_id}", response_model=PostRead)
-def get_post(post_id: int = Path(..., gt=0)):
-    return post_service.get_post(post_id)
+def get_post(post_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+    return post_service.get_post(db, post_id)
 
 
 @router.post("", response_model=PostRead, status_code=status.HTTP_201_CREATED)
-def create_post(post: PostCreate):
-    return post_service.create_post(post)
+def create_post(post: PostCreate, db: Session = Depends(get_db)):
+    return post_service.create_post(db, post)
 
 
 @router.patch("/{post_id}", response_model=PostRead)
-def update_post(post_update: PostUpdate, post_id: int = Path(..., gt=0)):
-    return post_service.update_post(post_id, post_update)
+def update_post(
+    post_update: PostUpdate,
+    post_id: int = Path(..., gt=0),
+    db: Session = Depends(get_db),
+):
+    return post_service.update_post(db, post_id, post_update)
 
 
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_post(post_id: int = Path(..., gt=0)):
-    post_service.delete_post(post_id)
+def delete_post(post_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+    post_service.delete_post(db, post_id)
