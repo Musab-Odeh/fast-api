@@ -1,21 +1,16 @@
+from __future__ import annotations
+
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
-
-class AuthorModel(Base):
-    __tablename__ = "authors"
-
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(String(100), nullable=False)
-    role: Mapped[str] = mapped_column(String(100), nullable=False)
-    post_count: Mapped[int] = mapped_column(default=0, server_default="0", nullable=False)
-
-    # One Author -> Many Posts
-    posts: Mapped[list["PostModel"]] = relationship(back_populates="author")
+if TYPE_CHECKING:
+    from models.author import AuthorModel
+    from models.category import CategoryModel
 
 
 class PostModel(Base):
@@ -24,7 +19,11 @@ class PostModel(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)
-    category: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    category_id: Mapped[int] = mapped_column(
+        ForeignKey("categories.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
     author_id: Mapped[int] = mapped_column(
         ForeignKey("authors.id", ondelete="RESTRICT"),
         nullable=False,
@@ -38,5 +37,6 @@ class PostModel(Base):
         index=True,
     )
 
-    # Many Posts -> One Author
-    author: Mapped["AuthorModel"] = relationship(back_populates="posts")
+    # Many Posts -> One Author / One Category
+    author: Mapped[AuthorModel] = relationship(back_populates="posts")
+    category: Mapped[CategoryModel] = relationship(back_populates="posts")

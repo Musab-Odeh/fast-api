@@ -2,15 +2,10 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from models import PostModel
-from repositories import author_repository, post_repository
-from schemas.meta import Author
-from schemas.post import (
-    CATEGORIES,
-    PostCreate,
-    PostPage,
-    PostRead,
-    PostUpdate,
-)
+from repositories import author_repository, category_repository, post_repository
+from schemas.author import Author
+from schemas.category import Category
+from schemas.post import PostCreate, PostPage, PostRead, PostUpdate
 
 
 def _default_cover(post_id: int) -> str:
@@ -22,11 +17,12 @@ def _to_post_read(post: PostModel) -> PostRead:
         id=post.id,
         title=post.title,
         body=post.body,
-        category=post.category,
+        category_id=post.category_id,
         author_id=post.author_id,
         cover_image=post.cover_image or _default_cover(post.id),
         created_at=post.created_at,
         author=Author.model_validate(post.author) if post.author else None,
+        category=Category.model_validate(post.category) if post.category else None,
     )
 
 
@@ -38,41 +34,63 @@ def _ensure_author_exists(db: Session, author_id: int) -> None:
         )
 
 
+def _ensure_category_exists(db: Session, category_id: int) -> None:
+    if category_repository.get_category_by_id(db, category_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Category with id {category_id} does not exist",
+        )
+
+
+def _parse_positive_int_filter(raw: str | None, field_name: str) -> int | None:
+    if not raw or not raw.strip() or raw.strip().lower() == "all":
+        return None
+    try:
+        value = int(raw.strip())
+        if value <= 0:
+            raise ValueError
+        return value
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"{field_name} must be a positive integer",
+        )
+
+
 def list_posts(
     db: Session,
     q: str | None = None,
     category: str | None = None,
+    category_id: str | None = None,
     author_id: str | None = None,
     page: int = 1,
     page_size: int = 6,
 ) -> PostPage:
     clean_q = q.strip() if q and q.strip() else None
 
-    clean_category: str | None = None
+    parsed_category_id = _parse_positive_int_filter(category_id, "category_id")
+
     if category and category.strip() and category.strip().lower() != "all":
         clean_category = category.strip()
-        if clean_category not in CATEGORIES:
+        found_category = category_repository.get_category_by_name(db, clean_category)
+        if found_category is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid category: {clean_category}",
             )
-
-    parsed_author_id: int | None = None
-    if author_id and author_id.strip() and author_id.strip().lower() != "all":
-        try:
-            parsed_author_id = int(author_id.strip())
-            if parsed_author_id <= 0:
-                raise ValueError
-        except ValueError:
+        if parsed_category_id is not None and parsed_category_id != found_category.id:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="author_id must be a positive integer",
+                detail="Conflicting category and category_id filters",
             )
+        parsed_category_id = found_category.id
+
+    parsed_author_id = _parse_positive_int_filter(author_id, "author_id")
 
     posts, total, safe_page, total_pages = post_repository.list_posts(
         db=db,
         q=clean_q,
-        category=clean_category,
+        category_id=parsed_category_id,
         author_id=parsed_author_id,
         page=page,
         page_size=page_size,
@@ -99,12 +117,13 @@ def get_post(db: Session, post_id: int) -> PostRead:
 
 def create_post(db: Session, payload: PostCreate) -> PostRead:
     _ensure_author_exists(db, payload.author_id)
+    _ensure_category_exists(db, payload.category_id)
 
     created = post_repository.create_post(
         db,
         title=payload.title,
         body=payload.body,
-        category=payload.category,
+        category_id=payload.category_id,
         author_id=payload.author_id,
         cover_image=payload.cover_image,
         default_cover_fn=_default_cover,
@@ -123,6 +142,8 @@ def update_post(db: Session, post_id: int, payload: PostUpdate) -> PostRead:
     updates = payload.model_dump(exclude_unset=True)
     if "author_id" in updates:
         _ensure_author_exists(db, updates["author_id"])
+    if "category_id" in updates:
+        _ensure_category_exists(db, updates["category_id"])
 
     updated = post_repository.update_post(
         db,

@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from config import DATABASE_URL
 from database import Base
-import models  # noqa: F401 - registers AuthorModel and PostModel on Base.metadata
+import models  # noqa: F401 - registers AuthorModel, CategoryModel, and PostModel on Base.metadata
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

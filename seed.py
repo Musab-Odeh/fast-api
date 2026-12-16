@@ -5,7 +5,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from config import AUTHORS_FILE, POSTS_FILE
-from models import AuthorModel, PostModel
+from models import AuthorModel, CategoryModel, PostModel
 
 
 def _sync_sequence(db: Session, table_name: str) -> None:
@@ -35,16 +35,28 @@ def seed_database(db: Session) -> None:
         db.flush()
         _sync_sequence(db, "authors")
 
-    # 2. Seed posts only if the table is empty
+    # 2. Seed categories from posts.json if the table is empty
+    has_categories = db.scalar(select(CategoryModel.id).limit(1)) is not None
+    if not has_categories and POSTS_FILE.exists():
+        raw_posts = json.loads(POSTS_FILE.read_text(encoding="utf-8"))
+        unique_names = sorted({item["category"] for item in raw_posts})
+        db.add_all([CategoryModel(name=name) for name in unique_names])
+        db.flush()
+        _sync_sequence(db, "categories")
+
+    # 3. Seed posts using category_id looked up by name
     has_posts = db.scalar(select(PostModel.id).limit(1)) is not None
     if not has_posts and POSTS_FILE.exists():
         raw_posts = json.loads(POSTS_FILE.read_text(encoding="utf-8"))
+        cat_map = {
+            c.name: c.id for c in db.scalars(select(CategoryModel)).all()
+        }
         posts = [
             PostModel(
                 id=item["id"],
                 title=item["title"],
                 body=item["body"],
-                category=item["category"],
+                category_id=cat_map[item["category"]],
                 author_id=item["author_id"],
                 cover_image=item.get("cover_image"),
                 created_at=datetime.fromisoformat(item["created_at"]),
@@ -55,13 +67,21 @@ def seed_database(db: Session) -> None:
         db.flush()
         _sync_sequence(db, "posts")
 
-        # 3. Sync post_count for every author based on seeded posts
-        counts = dict(
+        # 4. Sync post_count for authors and categories
+        author_counts = dict(
             db.execute(
                 select(PostModel.author_id, func.count(PostModel.id)).group_by(PostModel.author_id)
             ).all()
         )
         for author in db.scalars(select(AuthorModel)).all():
-            author.post_count = counts.get(author.id, 0)
+            author.post_count = author_counts.get(author.id, 0)
+
+        cat_counts = dict(
+            db.execute(
+                select(PostModel.category_id, func.count(PostModel.id)).group_by(PostModel.category_id)
+            ).all()
+        )
+        for cat in db.scalars(select(CategoryModel)).all():
+            cat.post_count = cat_counts.get(cat.id, 0)
 
     db.commit()

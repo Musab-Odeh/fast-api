@@ -60,3 +60,5 @@ websockets==17.4
 sqlalchemy>=2.0
 psycopg[binary]
 alembic
+pytest
+pytest-cov

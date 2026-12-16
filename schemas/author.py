@@ -12,7 +12,3 @@ class Author(BaseModel):
 
 class AuthorsResponse(BaseModel):
     authors: list[Author]
-
-
-class CategoriesResponse(BaseModel):
-    categories: list[str]

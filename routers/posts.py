@@ -12,6 +12,7 @@ router = APIRouter(prefix="/posts", tags=["Posts"])
 def list_posts(
     q: str | None = None,
     category: str | None = None,
+    category_id: str | None = None,
     author_id: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(6, ge=1, le=100),
@@ -21,6 +22,7 @@ def list_posts(
         db=db,
         q=q,
         category=category,
+        category_id=category_id,
         author_id=author_id,
         page=page,
         page_size=page_size,
