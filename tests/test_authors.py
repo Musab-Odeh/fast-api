@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import text
 
 
@@ -10,16 +11,13 @@ def test_welcome_returns_message(client):
 
 def test_list_authors_returns_seeded_authors(client):
     res = client.get("/authors")
-    data = res.json()
 
     assert res.status_code == 200
-    assert "authors" in data
-    assert len(data["authors"]) == 2
-    assert data["authors"][0] == {
-        "id": 1,
-        "name": "Emily",
-        "role": "Frontend developer",
-        "post_count": 2,
+    assert res.json() == {
+        "authors": [
+            {"id": 1, "name": "Emily", "role": "Frontend developer", "post_count": 2},
+            {"id": 2, "name": "Musab", "role": "Full-stack developer", "post_count": 1},
+        ]
     }
 
 
@@ -40,6 +38,13 @@ def test_get_author_not_found(client):
 
     assert res.status_code == 404
     assert res.json()["detail"] == "Author not found"
+
+
+@pytest.mark.parametrize("invalid_id", [0, -1, "abc"])
+def test_get_author_invalid_id_is_422(client, invalid_id):
+    res = client.get(f"/authors/{invalid_id}")
+
+    assert res.status_code == 422
 
 
 def test_list_authors_when_empty(client, test_engine):

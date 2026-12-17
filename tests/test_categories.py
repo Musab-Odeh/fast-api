@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import text
 
 
@@ -25,6 +26,13 @@ def test_get_category_not_found(client):
 
     assert res.status_code == 404
     assert res.json()["detail"] == "Category not found"
+
+
+@pytest.mark.parametrize("invalid_id", [0, -1, "abc"])
+def test_get_category_invalid_id_is_422(client, invalid_id):
+    res = client.get(f"/categories/{invalid_id}")
+
+    assert res.status_code == 422
 
 
 def test_list_categories_when_empty(client, test_engine):
