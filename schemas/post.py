@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from schemas.author import Author
+from schemas.user import AuthorPublic
 from schemas.category import Category
 
 
@@ -12,7 +12,6 @@ class PostBase(BaseModel):
     title: str = Field(min_length=3, max_length=120)
     body: str = Field(min_length=1)
     category_id: int = Field(gt=0)
-    author_id: int = Field(gt=0)
     cover_image: str | None = Field(default=None, max_length=500)
 
     @field_validator("cover_image")
@@ -52,9 +51,10 @@ class PostRead(PostBase):
     """Shape returned by the API (includes full author, category & fallback cover)."""
 
     id: int
+    author_id: int
     created_at: datetime
     cover_image: str
-    author: Author | None = None
+    author: AuthorPublic | None = None
     category: Category | None = None
 
 

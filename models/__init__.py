@@ -1,5 +1,5 @@
-from models.author import AuthorModel
 from models.category import CategoryModel
 from models.post import PostModel
+from models.user import UserModel, UserRole, UserStatus
 
-__all__ = ["AuthorModel", "CategoryModel", "PostModel"]
+__all__ = ["UserModel", "UserRole", "UserStatus", "CategoryModel", "PostModel"]

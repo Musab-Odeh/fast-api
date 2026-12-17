@@ -3,7 +3,7 @@ from math import ceil
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, joinedload
 
-from models import AuthorModel, CategoryModel, PostModel
+from models import UserModel, CategoryModel, PostModel
 
 
 def _adjust_post_count(db: Session, model, record_id: int, delta: int) -> None:
@@ -92,7 +92,7 @@ def create_post(
     if not post.cover_image:
         post.cover_image = default_cover_fn(post.id)
 
-    _adjust_post_count(db, AuthorModel, author_id, 1)
+    _adjust_post_count(db, UserModel, author_id, 1)
     _adjust_post_count(db, CategoryModel, category_id, 1)
 
     db.commit()
@@ -115,8 +115,8 @@ def update_post(
         post.cover_image = default_cover_fn(post.id)
 
     if post.author_id != old_author_id:
-        _adjust_post_count(db, AuthorModel, old_author_id, -1)
-        _adjust_post_count(db, AuthorModel, post.author_id, 1)
+        _adjust_post_count(db, UserModel, old_author_id, -1)
+        _adjust_post_count(db, UserModel, post.author_id, 1)
 
     if post.category_id != old_category_id:
         _adjust_post_count(db, CategoryModel, old_category_id, -1)
@@ -130,6 +130,6 @@ def delete_post(db: Session, post: PostModel) -> None:
     author_id = post.author_id
     category_id = post.category_id
     db.delete(post)
-    _adjust_post_count(db, AuthorModel, author_id, -1)
+    _adjust_post_count(db, UserModel, author_id, -1)
     _adjust_post_count(db, CategoryModel, category_id, -1)
     db.commit()
