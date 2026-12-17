@@ -9,8 +9,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 
 if TYPE_CHECKING:
-    from models.author import AuthorModel
     from models.category import CategoryModel
+    from models.user import UserModel
 
 
 class PostModel(Base):
@@ -25,7 +25,7 @@ class PostModel(Base):
         index=True,
     )
     author_id: Mapped[int] = mapped_column(
-        ForeignKey("authors.id", ondelete="RESTRICT"),
+        ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=False,
         index=True,
     )
@@ -37,6 +37,6 @@ class PostModel(Base):
         index=True,
     )
 
-    # Many Posts -> One Author / One Category
-    author: Mapped[AuthorModel] = relationship(back_populates="posts")
+    # Many Posts -> One Author (User) / One Category
+    author: Mapped[UserModel] = relationship(back_populates="posts")
     category: Mapped[CategoryModel] = relationship(back_populates="posts")

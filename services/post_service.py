@@ -1,11 +1,11 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from models import PostModel
-from repositories import author_repository, category_repository, post_repository
-from schemas.author import Author
+from models import PostModel, UserRole, UserStatus
+from repositories import category_repository, post_repository, user_repository
 from schemas.category import Category
 from schemas.post import PostCreate, PostPage, PostRead, PostUpdate
+from schemas.user import AuthorPublic
 
 
 def _default_cover(post_id: int) -> str:
@@ -21,16 +21,17 @@ def _to_post_read(post: PostModel) -> PostRead:
         author_id=post.author_id,
         cover_image=post.cover_image or _default_cover(post.id),
         created_at=post.created_at,
-        author=Author.model_validate(post.author) if post.author else None,
+        author=AuthorPublic.model_validate(post.author) if post.author else None,
         category=Category.model_validate(post.category) if post.category else None,
     )
 
 
 def _ensure_author_exists(db: Session, author_id: int) -> None:
-    if author_repository.get_author_by_id(db, author_id) is None:
+    user = user_repository.get_user_by_id(db, author_id)
+    if user is None or user.role != UserRole.AUTHOR or user.status != UserStatus.APPROVED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Author with id {author_id} does not exist",
+            detail=f"Approved author with id {author_id} does not exist",
         )
 
 
@@ -115,8 +116,8 @@ def get_post(db: Session, post_id: int) -> PostRead:
     return _to_post_read(post)
 
 
-def create_post(db: Session, payload: PostCreate) -> PostRead:
-    _ensure_author_exists(db, payload.author_id)
+def create_post(db: Session, payload: PostCreate, author_id: int) -> PostRead:
+    _ensure_author_exists(db, author_id)
     _ensure_category_exists(db, payload.category_id)
 
     created = post_repository.create_post(
@@ -124,7 +125,7 @@ def create_post(db: Session, payload: PostCreate) -> PostRead:
         title=payload.title,
         body=payload.body,
         category_id=payload.category_id,
-        author_id=payload.author_id,
+        author_id=author_id,
         cover_image=payload.cover_image,
         default_cover_fn=_default_cover,
     )

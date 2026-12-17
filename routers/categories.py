@@ -4,8 +4,12 @@ from sqlalchemy.orm import Session
 from database import get_db
 from schemas.category import CategoriesResponse, Category
 from services import category_service
+from core.dependencies import require_approved_user
 
-router = APIRouter(prefix="/categories", tags=["Categories"])
+router = APIRouter(
+    prefix="/categories",
+    tags=["Categories"],
+    dependencies=[Depends(require_approved_user)])
 
 
 @router.get("", response_model=CategoriesResponse)

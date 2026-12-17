@@ -62,3 +62,6 @@ psycopg[binary]
 alembic
 pytest
 pytest-cov
+pwdlib[argon2]
+PyJWT
+slowapi

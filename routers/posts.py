@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
-
+from core.dependencies import require_approved_user, require_author
+from models import UserModel
 from database import get_db
 from schemas.post import PostCreate, PostPage, PostRead, PostUpdate
 from services import post_service
@@ -17,6 +18,7 @@ def list_posts(
     page: int = Query(1, ge=1),
     page_size: int = Query(6, ge=1, le=100),
     db: Session = Depends(get_db),
+    _: UserModel = Depends(require_approved_user),
 ):
     return post_service.list_posts(
         db=db,
@@ -30,13 +32,21 @@ def list_posts(
 
 
 @router.get("/{post_id}", response_model=PostRead)
-def get_post(post_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+def get_post(
+    post_id: int = Path(..., gt=0),
+    db: Session = Depends(get_db),
+    _: UserModel = Depends(require_approved_user),
+):
     return post_service.get_post(db, post_id)
 
 
 @router.post("", response_model=PostRead, status_code=status.HTTP_201_CREATED)
-def create_post(post: PostCreate, db: Session = Depends(get_db)):
-    return post_service.create_post(db, post)
+def create_post(
+    post: PostCreate,
+    db: Session = Depends(get_db),
+    current_author: UserModel = Depends(require_author),
+):
+    return post_service.create_post(db, post, author_id=current_author.id)
 
 
 @router.patch("/{post_id}", response_model=PostRead)
@@ -44,10 +54,15 @@ def update_post(
     post_update: PostUpdate,
     post_id: int = Path(..., gt=0),
     db: Session = Depends(get_db),
+    _: UserModel = Depends(require_author),
 ):
     return post_service.update_post(db, post_id, post_update)
 
 
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_post(post_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+def delete_post(
+    post_id: int = Path(..., gt=0),
+    db: Session = Depends(get_db),
+    _: UserModel = Depends(require_author),
+):
     post_service.delete_post(db, post_id)

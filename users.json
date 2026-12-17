@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "Emily Johnson",
+    "email": "author1@devblog.dev",
+    "password": "Author1!Pass",
+    "job_title": "Frontend Architect",
+    "role": "author",
+    "status": "approved"
+  },
+  {
+    "id": 2,
+    "name": "Michael Williams",
+    "email": "author2@devblog.dev",
+    "password": "Author2!Pass",
+    "job_title": "Full-Stack Engineer",
+    "role": "author",
+    "status": "approved"
+  },
+  {
+    "id": 3,
+    "name": "Elena Rostova",
+    "email": "author3@devblog.dev",
+    "password": "Author3!Pass",
+    "job_title": "QA & Testing Lead",
+    "role": "author",
+    "status": "approved"
+  },
+  {
+    "id": 4,
+    "name": "Marcus Vance",
+    "email": "author4@devblog.dev",
+    "password": "Author4!Pass",
+    "job_title": "Senior TypeScript Developer",
+    "role": "author",
+    "status": "approved"
+  }
+]
