@@ -1,16 +1,19 @@
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Request, status
 from sqlalchemy.orm import Session
 from core.dependencies import require_approved_user, require_author
 from models import UserModel
 from database import get_db
 from schemas.post import PostCreate, PostPage, PostRead, PostUpdate
 from services import post_service
+from core.limiter import limiter
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
 
 @router.get("", response_model=PostPage)
+@limiter.limit("10/minute")
 def list_posts(
+    request: Request,
     q: str | None = None,
     category: str | None = None,
     category_id: str | None = None,
@@ -54,15 +57,15 @@ def update_post(
     post_update: PostUpdate,
     post_id: int = Path(..., gt=0),
     db: Session = Depends(get_db),
-    _: UserModel = Depends(require_author),
+    current_author: UserModel = Depends(require_author),
 ):
-    return post_service.update_post(db, post_id, post_update)
+    return post_service.update_post(db, post_id, post_update, current_author.id)
 
 
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(
     post_id: int = Path(..., gt=0),
     db: Session = Depends(get_db),
-    _: UserModel = Depends(require_author),
+    current_author: UserModel = Depends(require_author),
 ):
-    post_service.delete_post(db, post_id)
+    post_service.delete_post(db, post_id, current_author.id)

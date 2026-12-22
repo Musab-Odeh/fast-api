@@ -2,6 +2,8 @@ services:
   db:
     image: postgres:16-alpine
     container_name: dev-blog-db
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -23,12 +25,41 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
     env_file:
       - .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
       - "8000:8000"
+
+  ui:
+    build:
+      context: ../../projects/dev-blog
+      dockerfile: Dockerfile
+    image: dev-blog-ui
+    container_name: dev-blog-frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+      - /app/.next/cache:rw,noexec,nosuid,nodev,size=64m
+    environment:
+      BACKEND_API_URL: http://api:8000
+    ports:
+      - "3000:3000"
 
 volumes:
   postgres_data:

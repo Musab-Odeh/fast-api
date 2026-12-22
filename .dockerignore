@@ -1,7 +1,33 @@
-.venv/
-venv/
+# Version control & CI
+.git
+.gitignore
+.github/
+
+# Secrets & environment files
+.env
+.env.*
+secrets/
+
+# Backups, ops, scripts & docs
+backups/
+scripts/
+ops/
+*.md
+
+# Tests & dev artifacts
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Python cache & virtualenvs
 __pycache__/
 *.py[cod]
-.git/
-.gitignore
-.env
+*.pyo
+.venv/
+venv/
+
+# Docker files (not needed inside the running container)
+Dockerfile
+docker-compose*.yml
+.dockerignore

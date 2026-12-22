@@ -57,3 +57,8 @@ app.include_router(posts.router)
 @app.get("/")
 def welcome():
     return {"message": "Welcome to Dev-Blog"}
+
+@app.get("/health", tags=["Health"])
+@limiter.exempt
+def health_check():
+    return {"status": "ok"}

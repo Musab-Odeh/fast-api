@@ -3,10 +3,11 @@ from typing import Any
 
 import jwt
 from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
 
 from config import ACCESS_TOKEN_EXPIRE_MINUTES, JWT_ALGORITHM, JWT_SECRET_KEY
 
-password_hasher = PasswordHash.recommended()
+password_hasher = PasswordHash((Argon2Hasher(),))
 
 
 def hash_password(plain_password: str) -> str:

@@ -1,4 +1,4 @@
-from models.author import AuthorModel
+from models.user import AuthorModel
 from models.category import CategoryModel
 from models.post import PostModel
 

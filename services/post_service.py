@@ -132,17 +132,25 @@ def create_post(db: Session, payload: PostCreate, author_id: int) -> PostRead:
     return _to_post_read(created)
 
 
-def update_post(db: Session, post_id: int, payload: PostUpdate) -> PostRead:
+def update_post(
+    db: Session,
+    post_id: int,
+    payload: PostUpdate,
+    current_author_id: int,
+) -> PostRead:
     post = post_repository.get_post_by_id(db, post_id)
     if post is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Post not found",
         )
+    if post.author_id != current_author_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only update your own posts",
+        )
 
     updates = payload.model_dump(exclude_unset=True)
-    if "author_id" in updates:
-        _ensure_author_exists(db, updates["author_id"])
     if "category_id" in updates:
         _ensure_category_exists(db, updates["category_id"])
 
@@ -155,11 +163,16 @@ def update_post(db: Session, post_id: int, payload: PostUpdate) -> PostRead:
     return _to_post_read(updated)
 
 
-def delete_post(db: Session, post_id: int) -> None:
+def delete_post(db: Session, post_id: int, current_author_id: int) -> None:
     post = post_repository.get_post_by_id(db, post_id)
     if post is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Post not found",
+        )
+    if post.author_id != current_author_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only delete your own posts",
         )
     post_repository.delete_post(db, post)

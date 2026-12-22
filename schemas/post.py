@@ -30,7 +30,6 @@ class PostUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=3, max_length=120)
     body: str | None = Field(default=None, min_length=1)
     category_id: int | None = Field(default=None, gt=0)
-    author_id: int | None = Field(default=None, gt=0)
     cover_image: str | None = Field(default=None, max_length=500)
 
     @field_validator("cover_image")
@@ -40,7 +39,7 @@ class PostUpdate(BaseModel):
 
     @model_validator(mode="after")
     def reject_null_required_fields(self) -> "PostUpdate":
-        non_nullable = ("title", "body", "category_id", "author_id")
+        non_nullable = ("title", "body", "category_id")
         for field_name in non_nullable:
             if field_name in self.model_fields_set and getattr(self, field_name) is None:
                 raise ValueError(f"{field_name} cannot be null")
